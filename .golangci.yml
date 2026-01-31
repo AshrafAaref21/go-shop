@@ -1,33 +1,85 @@
 version: "2"
 run:
   timeout: 5m
-  modules-download-mode: readonly
+  tests: false
+  skip-dirs:
+    - vendor
+    - third_party
+    - node_modules
+    - dist
+    - build
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-use-default: false
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
 
 linters:
   enable:
-    - errcheck
-    - gosimple
+    # Core correctness
     - govet
-    - ineffassign
+    - errcheck
     - staticcheck
-    - typecheck
+    - ineffassign
+
+    # Code quality & bugs
+    - gosimple
     - unused
-    - gofmt
-    - goimports
-    - misspell
-    - gocritic
+    - bodyclose
+
+    # Style & maintainability
     - revive
+    - gocritic
+    - prealloc
+
+    # Security (lightweight)
+    - gosec
+
+  disable:
+    # Too noisy / opinionated
+    - gocyclo
+    - funlen
+    - lll
+    - dupl
+    - godot
+    - gomnd
+    - wrapcheck
 
 linters-settings:
   errcheck:
     check-type-assertions: true
+    check-blank: true
+
+  govet:
+    enable:
+      - shadow
+
+  revive:
+    severity: warning
+    rules:
+      - name: var-naming
+      - name: blank-imports
+      - name: early-return
+      - name: unexported-return
+      - name: unused-parameter
+      - name: context-keys-type
+      - name: import-shadowing
+      - name: range
+
   gocritic:
     enabled-tags:
-      - diagnostic
-      - experimental
-      - opinionated
       - performance
       - style
-  revive:
-    rules:
-      - name: exported
+      - diagnostic
+    disabled-checks:
+      - whyNoLint
+      - hugeParam
+
+  gosec:
+    severity: medium
+    confidence: medium

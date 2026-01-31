@@ -2,12 +2,18 @@ package main
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/AshrafAaref21/go-shop/internal/config"
 	"github.com/AshrafAaref21/go-shop/internal/database"
 	"github.com/AshrafAaref21/go-shop/internal/logger"
+	"github.com/AshrafAaref21/go-shop/internal/server"
 )
 
 func main() {
@@ -25,5 +31,36 @@ func main() {
 	gin.SetMode(cfg.Server.GinMode)
 
 	log.Info().Msg("Starting Server")
+
+	server := server.New(cfg, db, log)
+
+	router := server.SetupRoutes()
+
+	httpserver := &http.Server{
+		Addr:         fmt.Sprintf(":%s", cfg.Server.Port),
+		Handler:      router,
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
+	}
+
+	quit := make(chan os.Signal, 1)
+
+	go func() {
+		log.Info().Str("port", cfg.Server.Port).Msg("Starting Http Server.")
+		if err := httpserver.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal().Err(err).Msg("Failed to start the server.")
+		}
+	}()
+
+	<-quit
+
+	log.Info().Msg("Shutting the Server Down...")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
+	defer cancel()
+
+	if err := httpserver.Shutdown(ctx); err != nil {
+		log.Fatal().Err(err).Msg("Failed to shutdown the server.")
+	}
 
 }
