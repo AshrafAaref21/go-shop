@@ -1,4 +1,6 @@
-.PHONY: help build run dev lint migrate-up migrate-down docs-generate
+.PHONY: help build run dev lint migrate-up migrate-down docs-generate migration
+
+MIGRATIONS_PATH = ./db/migrations
 
 help:
 	@echo "Available commands:"
@@ -31,11 +33,14 @@ dev:
 lint:
 	golangci-lint run ./...
 
+migration:
+	@migrate create -seq -ext sql -dir $(MIGRATIONS_PATH) $(filter-out $@,$(MAKECMDGOALS))
+
 migrate-up:
-	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" up
+	migrate -path $(MIGRATIONS_PATH) -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" up
 
 migrate-down:
-	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" down
+	migrate -path $(MIGRATIONS_PATH) -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" down
 
 docker-up:
 	docker compose -f docker/docker-compose.yml up -d
