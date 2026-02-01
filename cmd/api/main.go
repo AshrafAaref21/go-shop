@@ -16,6 +16,7 @@ import (
 	"github.com/AshrafAaref21/go-shop/internal/database"
 	"github.com/AshrafAaref21/go-shop/internal/logger"
 	"github.com/AshrafAaref21/go-shop/internal/server"
+	"github.com/AshrafAaref21/go-shop/internal/services"
 )
 
 func main() {
@@ -34,7 +35,13 @@ func main() {
 
 	log.Info().Msg("Starting Server")
 
-	server := server.New(cfg, db, &log)
+	// Services Init
+
+	authService := services.NewAuthService(db, cfg)
+	userService := services.NewUserService(db)
+	productService := services.NewProductService(db)
+
+	server := server.New(cfg, db, &log, authService, userService, productService)
 
 	router := server.SetupRoutes()
 
