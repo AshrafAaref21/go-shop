@@ -43,6 +43,7 @@ func New(
 		authService:    authService,
 		userService:    userService,
 		productService: productService,
+		uploadService:  uploadService,
 		cartService:    cartService,
 		orderService:   orderService,
 	}

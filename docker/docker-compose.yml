@@ -17,7 +17,7 @@ services:
         - "8081:80"
       volumes:
         - ./nginx/nginx.conf:/etc/nginx/nginx.conf
-        - ../uploads:/var/www/uploads
+        - storage_data:/var/www
       depends_on:
         - localstack
 
@@ -39,3 +39,4 @@ services:
 volumes:
     postgres_data:
     localstack_data:
+    storage_data:

@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"mime/multipart"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/AshrafAaref21/go-shop/internal/interfaces"
+	"github.com/google/uuid"
 )
 
 type UploadService struct {
@@ -24,18 +26,12 @@ func (s *UploadService) UploadProductImage(productID uint, file *multipart.FileH
 		return "", fmt.Errorf("invalid file type: %s", ext)
 	}
 
-	path := fmt.Sprintf("products/%d/%s", productID, file.Filename)
+	path := fmt.Sprintf("products/%d/%s%s", productID, uuid.New().String(), ext)
 
 	return s.provider.UploadFile(file, path)
 }
 
 func isValidImageExt(ext string) bool {
 	validExts := []string{".jpg", ".jpeg", ".png", ".gif", ".webp"}
-	for _, validExt := range validExts {
-		if ext == validExt {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(validExts, ext)
 }
