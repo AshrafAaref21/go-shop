@@ -1,4 +1,4 @@
-.PHONY: help build run dev lint migrate-up migrate-down docs-generate migration
+.PHONY: help build run dev lint migrate-up migrate-down docs-generate migration docs-generate
 
 MIGRATIONS_PATH = ./db/migrations
 
@@ -47,3 +47,7 @@ docker-up:
 
 docker-down:
 	docker compose -f docker/docker-compose.yml down
+
+docs-generate:
+	mkdir -p docs
+	swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db

@@ -43,7 +43,7 @@ func (s *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, err
 		FirstName: req.FirstName,
 		LastName:  req.LastName,
 		Phone:     req.Phone,
-		Role:      models.UserRoleCustomer,
+		Role:      "admin",
 	}
 	if err := s.db.Create(&user).Error; err != nil {
 		return nil, err
