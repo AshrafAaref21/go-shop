@@ -14,6 +14,7 @@ import (
 
 	"github.com/AshrafAaref21/go-shop/internal/config"
 	"github.com/AshrafAaref21/go-shop/internal/database"
+	"github.com/AshrafAaref21/go-shop/internal/interfaces"
 	"github.com/AshrafAaref21/go-shop/internal/logger"
 	"github.com/AshrafAaref21/go-shop/internal/providers"
 	"github.com/AshrafAaref21/go-shop/internal/server"
@@ -41,7 +42,16 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	userService := services.NewUserService(db)
 	productService := services.NewProductService(db)
-	uploadService := services.NewUploadService(providers.NewLocalUploadProvider(cfg.Upload.Path))
+	var uploadProvider interfaces.UploadProvider
+	switch cfg.Upload.UploadProvider {
+	case "local":
+		uploadProvider = providers.NewLocalUploadProvider(cfg.Upload.Path)
+	case "s3":
+		uploadProvider = providers.NewS3Provider(cfg)
+	default:
+		panic("upload provider not supported")
+	}
+	uploadService := services.NewUploadService(uploadProvider)
 
 	server := server.New(cfg, db, &log, authService, userService, productService, uploadService)
 

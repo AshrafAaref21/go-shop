@@ -11,6 +11,16 @@ services:
       volumes:
         - postgres_data:/var/lib/postgresql/data
 
+  cdn:
+      image: nginx:alpine
+      ports:
+        - "8081:80"
+      volumes:
+        - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+        - ../uploads:/var/www/uploads
+      depends_on:
+        - localstack
+
   localstack:
     image: localstack/localstack:latest
     container_name: localstack_container
@@ -24,6 +34,7 @@ services:
       - "4566:4566"  # LocalStack Gateway\
     volumes:
       - localstack_data:/var/lib/localstack
+      - ./init/aws/init-localstack.sh:/etc/localstack/init/ready.d/init.sh
 
 volumes:
     postgres_data:
