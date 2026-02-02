@@ -42,6 +42,8 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	userService := services.NewUserService(db)
 	productService := services.NewProductService(db)
+	cartService := services.NewCartService(db)
+
 	var uploadProvider interfaces.UploadProvider
 	switch cfg.Upload.UploadProvider {
 	case "local":
@@ -53,7 +55,7 @@ func main() {
 	}
 	uploadService := services.NewUploadService(uploadProvider)
 
-	server := server.New(cfg, db, &log, authService, userService, productService, uploadService)
+	server := server.New(cfg, db, &log, authService, userService, productService, uploadService, cartService)
 
 	router := server.SetupRoutes()
 

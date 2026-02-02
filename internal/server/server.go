@@ -18,6 +18,7 @@ type Server struct {
 	userService    *services.UserService
 	productService *services.ProductService
 	uploadService  *services.UploadService
+	cartService    *services.CartService
 }
 
 func New(
@@ -28,6 +29,7 @@ func New(
 	userService *services.UserService,
 	productService *services.ProductService,
 	uploadService *services.UploadService,
+	cartService *services.CartService,
 ) *Server {
 	return &Server{
 		config:         config,
@@ -36,6 +38,7 @@ func New(
 		authService:    authService,
 		userService:    userService,
 		productService: productService,
+		cartService:    cartService,
 	}
 }
 func (s *Server) SetupRoutes() *gin.Engine {
@@ -83,6 +86,15 @@ func (s *Server) SetupRoutes() *gin.Engine {
 				productRoutes.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
 				productRoutes.POST("/:id/images", s.adminMiddleware(), s.uploadProductImage)
 			}
+			cart := protected.Group("/cart")
+			{
+				cartRoutes := cart
+				cartRoutes.GET("/", s.getCart)
+				cartRoutes.POST("/items", s.addToCart)
+				cartRoutes.PUT("/items/:id", s.updateCartItem)
+				cartRoutes.DELETE("/items/:id", s.removeFromCart)
+			}
+
 		}
 
 		api.GET("/categories", s.getCategories)
