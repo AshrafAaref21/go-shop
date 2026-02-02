@@ -43,6 +43,7 @@ func main() {
 	userService := services.NewUserService(db)
 	productService := services.NewProductService(db)
 	cartService := services.NewCartService(db)
+	orderService := services.NewOrderService(db)
 
 	var uploadProvider interfaces.UploadProvider
 	switch cfg.Upload.UploadProvider {
@@ -55,7 +56,7 @@ func main() {
 	}
 	uploadService := services.NewUploadService(uploadProvider)
 
-	server := server.New(cfg, db, &log, authService, userService, productService, uploadService, cartService)
+	server := server.New(cfg, db, &log, authService, userService, productService, uploadService, cartService, orderService)
 
 	router := server.SetupRoutes()
 
