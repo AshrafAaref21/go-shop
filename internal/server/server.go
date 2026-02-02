@@ -17,6 +17,7 @@ type Server struct {
 	authService    *services.AuthService
 	userService    *services.UserService
 	productService *services.ProductService
+	uploadService  *services.UploadService
 }
 
 func New(
@@ -26,6 +27,7 @@ func New(
 	authService *services.AuthService,
 	userService *services.UserService,
 	productService *services.ProductService,
+	uploadService *services.UploadService,
 ) *Server {
 	return &Server{
 		config:         config,
@@ -79,6 +81,7 @@ func (s *Server) SetupRoutes() *gin.Engine {
 				productRoutes.POST("/", s.adminMiddleware(), s.createProduct)
 				productRoutes.PUT("/:id", s.adminMiddleware(), s.updateProduct)
 				productRoutes.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
+				productRoutes.POST("/:id/images", s.adminMiddleware(), s.uploadProductImage)
 			}
 		}
 

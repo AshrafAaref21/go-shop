@@ -15,6 +15,7 @@ import (
 	"github.com/AshrafAaref21/go-shop/internal/config"
 	"github.com/AshrafAaref21/go-shop/internal/database"
 	"github.com/AshrafAaref21/go-shop/internal/logger"
+	"github.com/AshrafAaref21/go-shop/internal/providers"
 	"github.com/AshrafAaref21/go-shop/internal/server"
 	"github.com/AshrafAaref21/go-shop/internal/services"
 )
@@ -40,8 +41,9 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	userService := services.NewUserService(db)
 	productService := services.NewProductService(db)
+	uploadService := services.NewUploadService(providers.NewLocalUploadProvider(cfg.Upload.Path))
 
-	server := server.New(cfg, db, &log, authService, userService, productService)
+	server := server.New(cfg, db, &log, authService, userService, productService, uploadService)
 
 	router := server.SetupRoutes()
 
