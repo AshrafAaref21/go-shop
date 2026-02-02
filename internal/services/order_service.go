@@ -168,7 +168,7 @@ func (s *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 	for i := range order.OrderItems {
 		item := order.OrderItems[i]
 
-		orderItems = append(orderItems, dto.OrderItemResponse{
+		orderItems[i] = dto.OrderItemResponse{
 			ID: item.ID,
 			Product: dto.ProductResponse{
 				ID:          item.Product.ID,
@@ -188,7 +188,7 @@ func (s *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 			},
 			Quantity: item.Quantity,
 			Price:    item.Price,
-		})
+		}
 	}
 
 	return dto.OrderResponse{
