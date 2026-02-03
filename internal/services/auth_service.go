@@ -7,20 +7,24 @@ import (
 
 	"github.com/AshrafAaref21/go-shop/internal/config"
 	"github.com/AshrafAaref21/go-shop/internal/dto"
+	"github.com/AshrafAaref21/go-shop/internal/events"
 	"github.com/AshrafAaref21/go-shop/internal/models"
+	"github.com/AshrafAaref21/go-shop/internal/notifications"
 	"github.com/AshrafAaref21/go-shop/internal/utils"
 	"gorm.io/gorm"
 )
 
 type AuthService struct {
-	db     *gorm.DB
-	config *config.Config
+	db             *gorm.DB
+	config         *config.Config
+	eventPublisher events.Publisher
 }
 
-func NewAuthService(db *gorm.DB, config *config.Config) *AuthService {
+func NewAuthService(db *gorm.DB, config *config.Config, eventPublisher events.Publisher) *AuthService {
 	return &AuthService{
-		db:     db,
-		config: config,
+		db:             db,
+		config:         config,
+		eventPublisher: eventPublisher,
 	}
 }
 
@@ -115,6 +119,11 @@ func (s *AuthService) generateAuthResponse(user *models.User) (*dto.AuthResponse
 	}
 
 	s.db.Create(&refreshTokenModel)
+
+	err = s.eventPublisher.Publish(notifications.UserLoggedIn, user, map[string]string{})
+	if err != nil {
+		return nil, fmt.Errorf("unable to publish user login event: %w", err)
+	}
 
 	return &dto.AuthResponse{
 		User: dto.UserResponse{

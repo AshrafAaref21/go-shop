@@ -14,6 +14,7 @@ import (
 
 	"github.com/AshrafAaref21/go-shop/internal/config"
 	"github.com/AshrafAaref21/go-shop/internal/database"
+	"github.com/AshrafAaref21/go-shop/internal/events"
 	"github.com/AshrafAaref21/go-shop/internal/interfaces"
 	"github.com/AshrafAaref21/go-shop/internal/logger"
 	"github.com/AshrafAaref21/go-shop/internal/providers"
@@ -52,6 +53,14 @@ func main() {
 		log.Fatal().Err(err).Msg("Failed to stablish database connection.")
 	}
 
+	ctx := context.Background()
+
+	eventPublisher, err := events.NewEventPublisher(ctx, &cfg.AWS)
+	if err != nil {
+		log.Error().Err(err).Msg("failed to create event publisher")
+		return
+	}
+
 	db.Logger.Info(context.Background(), "testing")
 	gin.SetMode(cfg.Server.GinMode)
 
@@ -59,7 +68,7 @@ func main() {
 
 	// Services Init
 
-	authService := services.NewAuthService(db, cfg)
+	authService := services.NewAuthService(db, cfg, eventPublisher)
 	userService := services.NewUserService(db)
 	productService := services.NewProductService(db)
 	cartService := services.NewCartService(db)
